@@ -21,25 +21,11 @@ class ScannersController extends BaseController {
      * Get all active scanners with usage statistics
      */
     public function index() {
-        try {
-            // Check authorization (Tech role required)
+        return $this->handleAction(function() {
             $this->requireRole('tech');
-            
             $scanners = $this->scannerBO->getAllScanners();
-            
             $this->sendSuccessResponse($scanners, 'Scanners retrieved successfully');
-            
-        } catch (ValidationException $e) {
-            $this->sendErrorResponse($e->getMessage(), 400, 'VALIDATION_ERROR');
-        } catch (EntityNotFoundException $e) {
-            $this->sendErrorResponse($e->getMessage(), 404, 'NOT_FOUND');
-        } catch (BusinessRuleException $e) {
-            $this->sendErrorResponse($e->getMessage(), 422, 'BUSINESS_RULE_ERROR');
-        } catch (BusinessException $e) {
-            $this->sendErrorResponse($e->getMessage(), 500, 'BUSINESS_ERROR');
-        } catch (Exception $e) {
-            $this->sendErrorResponse('Internal server error', 500, 'INTERNAL_ERROR');
-        }
+        });
     }
     
     /**
@@ -47,23 +33,12 @@ class ScannersController extends BaseController {
      * Get specific scanner by ID
      */
     public function show($id) {
-        try {
-            // Check authorization (Tech role required)
+        return $this->handleAction(function() use ($id) {
             $this->requireRole('tech');
-            
+            $id = $this->validateId($id, 'scanner_id');
             $scanner = $this->scannerBO->getScannerById($id);
-            
             $this->sendSuccessResponse($scanner, 'Scanner retrieved successfully');
-            
-        } catch (ValidationException $e) {
-            $this->sendErrorResponse($e->getMessage(), 400, 'VALIDATION_ERROR');
-        } catch (EntityNotFoundException $e) {
-            $this->sendErrorResponse($e->getMessage(), 404, 'NOT_FOUND');
-        } catch (BusinessException $e) {
-            $this->sendErrorResponse($e->getMessage(), 500, 'BUSINESS_ERROR');
-        } catch (Exception $e) {
-            $this->sendErrorResponse('Internal server error', 500, 'INTERNAL_ERROR');
-        }
+        });
     }
     
     /**
@@ -71,25 +46,18 @@ class ScannersController extends BaseController {
      * Create a new scanner
      */
     public function create() {
-        try {
-            // Check authorization (Tech role required)
+        return $this->handleAction(function() {
             $this->requireRole('tech');
-            
-            $data = $this->getRequestData();
-            
+            $this->requireJson();
+            $data = $this->getJsonBody(['name','scanner_type','default_config']);
             $scanner = $this->scannerBO->createScanner($data);
-            
-            $this->sendSuccessResponse($scanner, 'Scanner created successfully', 201);
-            
-        } catch (ValidationException $e) {
-            $this->sendErrorResponse($e->getMessage(), 400, 'VALIDATION_ERROR');
-        } catch (BusinessRuleException $e) {
-            $this->sendErrorResponse($e->getMessage(), 422, 'BUSINESS_RULE_ERROR');
-        } catch (BusinessException $e) {
-            $this->sendErrorResponse($e->getMessage(), 500, 'BUSINESS_ERROR');
-        } catch (Exception $e) {
-            $this->sendErrorResponse('Internal server error', 500, 'INTERNAL_ERROR');
-        }
+            $this->sendSuccessResponse(
+                $scanner,
+                'Scanner created successfully',
+                201,
+                ['Location' => '/api/scanners/' . ($scanner['id'] ?? '')]
+            );
+        });
     }
     
     /**
@@ -97,27 +65,14 @@ class ScannersController extends BaseController {
      * Update an existing scanner
      */
     public function update($id) {
-        try {
-            // Check authorization (Tech role required)
+        return $this->handleAction(function() use ($id) {
             $this->requireRole('tech');
-            
-            $data = $this->getRequestData();
-            
+            $this->requireJson();
+            $id = $this->validateId($id, 'scanner_id');
+            $data = $this->getJsonBody();
             $scanner = $this->scannerBO->updateScanner($id, $data);
-            
             $this->sendSuccessResponse($scanner, 'Scanner updated successfully');
-            
-        } catch (ValidationException $e) {
-            $this->sendErrorResponse($e->getMessage(), 400, 'VALIDATION_ERROR');
-        } catch (EntityNotFoundException $e) {
-            $this->sendErrorResponse($e->getMessage(), 404, 'NOT_FOUND');
-        } catch (BusinessRuleException $e) {
-            $this->sendErrorResponse($e->getMessage(), 422, 'BUSINESS_RULE_ERROR');
-        } catch (BusinessException $e) {
-            $this->sendErrorResponse($e->getMessage(), 500, 'BUSINESS_ERROR');
-        } catch (Exception $e) {
-            $this->sendErrorResponse('Internal server error', 500, 'INTERNAL_ERROR');
-        }
+        });
     }
     
     /**
@@ -125,25 +80,12 @@ class ScannersController extends BaseController {
      * Delete a scanner (soft delete)
      */
     public function delete($id) {
-        try {
-            // Check authorization (Tech role required)
+        return $this->handleAction(function() use ($id) {
             $this->requireRole('tech');
-            
+            $id = $this->validateId($id, 'scanner_id');
             $result = $this->scannerBO->deleteScanner($id);
-            
             $this->sendSuccessResponse($result, 'Scanner deleted successfully');
-            
-        } catch (ValidationException $e) {
-            $this->sendErrorResponse($e->getMessage(), 400, 'VALIDATION_ERROR');
-        } catch (EntityNotFoundException $e) {
-            $this->sendErrorResponse($e->getMessage(), 404, 'NOT_FOUND');
-        } catch (BusinessRuleException $e) {
-            $this->sendErrorResponse($e->getMessage(), 422, 'BUSINESS_RULE_ERROR');
-        } catch (BusinessException $e) {
-            $this->sendErrorResponse($e->getMessage(), 500, 'BUSINESS_ERROR');
-        } catch (Exception $e) {
-            $this->sendErrorResponse('Internal server error', 500, 'INTERNAL_ERROR');
-        }
+        });
     }
     
     /**
@@ -151,19 +93,11 @@ class ScannersController extends BaseController {
      * Get available scanner types and their default configurations
      */
     public function types() {
-        try {
-            // Check authorization (Tech role required)
+        return $this->handleAction(function() {
             $this->requireRole('tech');
-            
             $types = $this->scannerBO->getScannerTypes();
-            
             $this->sendSuccessResponse($types, 'Scanner types retrieved successfully');
-            
-        } catch (BusinessException $e) {
-            $this->sendErrorResponse($e->getMessage(), 500, 'BUSINESS_ERROR');
-        } catch (Exception $e) {
-            $this->sendErrorResponse('Internal server error', 500, 'INTERNAL_ERROR');
-        }
+        });
     }
     
     /**
@@ -171,19 +105,11 @@ class ScannersController extends BaseController {
      * Check scanner limit and current count
      */
     public function limit() {
-        try {
-            // Check authorization (Tech role required)
+        return $this->handleAction(function() {
             $this->requireRole('tech');
-            
             $limitInfo = $this->scannerBO->canAddScanner();
-            
             $this->sendSuccessResponse($limitInfo, 'Scanner limit information retrieved successfully');
-            
-        } catch (BusinessException $e) {
-            $this->sendErrorResponse($e->getMessage(), 500, 'BUSINESS_ERROR');
-        } catch (Exception $e) {
-            $this->sendErrorResponse('Internal server error', 500, 'INTERNAL_ERROR');
-        }
+        });
     }
     
     /**
@@ -191,19 +117,11 @@ class ScannersController extends BaseController {
      * Get scanner statistics
      */
     public function statistics() {
-        try {
-            // Check authorization (Tech role required)
+        return $this->handleAction(function() {
             $this->requireRole('tech');
-            
             $stats = $this->scannerBO->getScannerStatistics();
-            
             $this->sendSuccessResponse($stats, 'Scanner statistics retrieved successfully');
-            
-        } catch (BusinessException $e) {
-            $this->sendErrorResponse($e->getMessage(), 500, 'BUSINESS_ERROR');
-        } catch (Exception $e) {
-            $this->sendErrorResponse('Internal server error', 500, 'INTERNAL_ERROR');
-        }
+        });
     }
     
     /**
