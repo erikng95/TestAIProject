@@ -1,0 +1,7 @@
+[19-Aug-2025 11:26:05 UTC] PHP Warning:  require_once(BaseController.php): Failed to open stream: No such file or directory in C:\Users\Erik_\Desktop\TestAIProj\TestAIProject\backend\controllers\ScannersController.php on line 2
+[19-Aug-2025 11:26:05 UTC] PHP Fatal error:  Uncaught Error: Failed opening required 'BaseController.php' (include_path='C:\xampp\php\PEAR') in C:\Users\Erik_\Desktop\TestAIProj\TestAIProject\backend\controllers\ScannersController.php:2
+Stack trace:
+#0 C:\Users\Erik_\Desktop\TestAIProj\TestAIProject\backend\api_routes.php(9): require_once()
+#1 C:\Users\Erik_\Desktop\TestAIProj\TestAIProject\tmp_rovodev_test_api.php(41): require_once('C:\\Users\\Erik_\\...')
+#2 {main}
+  thrown in C:\Users\Erik_\Desktop\TestAIProj\TestAIProject\backend\controllers\ScannersController.php on line 2

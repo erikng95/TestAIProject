@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - My Web App</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-left">
+                    <h1 class="nav-logo">My Web App - User</h1>
+                </div>
+                <ul class="nav-menu">
+                    <li class="nav-item"><a href="#home" class="nav-link">Home</a></li>
+                    <li class="nav-item"><a href="#items" class="nav-link">Items</a></li>
+                    <li class="nav-item"><a href="#products" class="nav-link">Products</a></li>
+                    <li class="nav-item"><a href="#add" class="nav-link">Add Item</a></li>
+                </ul>
+                <div class="nav-right">
+                    <span class="user-info">
+                        <span id="currentUser">User</span>
+                        <button class="btn btn-sm btn-outline" onclick="changeUser()">Change User</button>
+                    </span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Home Section -->
+        <section id="home" class="hero">
+            <div class="container">
+                <h2>Welcome to My Web App</h2>
+                <p>A modern web application with separated frontend and backend using MVC architecture</p>
+                <button id="loadDataBtn" class="btn btn-primary">Load Items</button>
+            </div>
+        </section>
+
+        <!-- Items Display Section -->
+        <section id="items" class="data-section">
+            <div class="container">
+                <h3>Items from Backend API</h3>
+                <div id="dataContainer" class="data-container">
+                    <div class="loading">Click "Load Items" to fetch data from backend</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Products Search Section -->
+        <section id="products" class="products-search-section">
+            <div class="container">
+                <h3>Product Catalog</h3>
+                <p>Browse and view detailed information about our products</p>
+                
+                <!-- Search Controls -->
+                <div class="search-controls">
+                    <div class="search-bar">
+                        <input type="text" id="productSearchInput" placeholder="Search products by name or description..." class="search-input">
+                        <button id="searchProductsBtn" class="btn btn-primary">
+                            <span>🔍</span> Search Products
+                        </button>
+                    </div>
+                    
+                    <div class="filter-controls">
+                        <select id="productTypeFilterUser" class="filter-select">
+                            <option value="">All Types</option>
+                            <option value="fixed_weight">Fixed Weight</option>
+                            <option value="weighted">Weighted</option>
+                        </select>
+                        <button id="clearFiltersBtn" class="btn btn-secondary">Clear Filters</button>
+                    </div>
+                </div>
+
+                <!-- Products Grid -->
+                <div id="productsGrid" class="products-grid">
+                    <div class="search-prompt">
+                        <div class="search-icon">🔍</div>
+                        <h4>Search for Products</h4>
+                        <p>Use the search bar above to find products by name or description</p>
+                        <button class="btn btn-outline" onclick="userApp.loadAllProducts()">
+                            Browse All Products
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pagination for Products -->
+                <div id="productsPagination" class="pagination-container" style="display: none;">
+                    <div class="pagination-info">
+                        <span id="productsInfo">Showing 0 products</span>
+                    </div>
+                    <div class="pagination-controls">
+                        <button id="prevProductsPage" class="btn btn-sm btn-secondary">Previous</button>
+                        <span id="productsPageNumbers" class="page-numbers"></span>
+                        <button id="nextProductsPage" class="btn btn-sm btn-secondary">Next</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Detail Screen -->
+        <section id="product-detail" class="product-detail-section">
+            <div class="container">
+                <!-- Back Navigation -->
+                <div class="back-navigation">
+                    <button class="btn btn-secondary" onclick="userApp.goBackToProducts()">
+                        ← Back to Products
+                    </button>
+                </div>
+
+                <!-- Product Detail Content -->
+                <div class="product-detail-container">
+                    <div class="product-detail-header">
+                        <div class="product-title-section">
+                            <h1 id="detailProductName">Product Name</h1>
+                            <div class="product-meta">
+                                <span class="product-id">ID: <span id="detailProductId">#000</span></span>
+                                <span class="product-type-badge" id="detailProductType">Product Type</span>
+                            </div>
+                        </div>
+                        <div class="product-price-section">
+                            <div class="price-label">Price</div>
+                            <div class="price-value" id="detailProductPrice">$0.00</div>
+                        </div>
+                    </div>
+
+                    <div class="product-detail-body">
+                        <div class="product-description-section">
+                            <h3>Description</h3>
+                            <div class="description-content" id="detailProductDescription">
+                                Product description will appear here...
+                            </div>
+                        </div>
+
+                        <div class="product-info-grid">
+                            <div class="info-card">
+                                <h4>Product Information</h4>
+                                <div class="info-item">
+                                    <label>Category:</label>
+                                    <span id="detailProductCategory">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>Product Type:</label>
+                                    <span id="detailProductTypeText">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>Added Date:</label>
+                                    <span id="detailProductCreated">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <label>Last Updated:</label>
+                                    <span id="detailProductUpdated">-</span>
+                                </div>
+                            </div>
+
+                            <div class="info-card">
+                                <h4>Actions</h4>
+                                <div class="action-buttons">
+                                    <button class="btn btn-primary btn-large" onclick="userApp.selectCurrentProduct()">
+                                        Select This Product
+                                    </button>
+                                    <button class="btn btn-outline btn-large" onclick="userApp.addToFavorites()">
+                                        Add to Favorites
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="productDetailLoading" class="detail-loading" style="display: none;">
+                    <div class="loading-spinner"></div>
+                    <p>Loading product details...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="productDetailError" class="detail-error" style="display: none;">
+                    <div class="error-icon">⚠️</div>
+                    <h3>Failed to Load Product</h3>
+                    <p id="productDetailErrorMessage">An error occurred while loading the product details.</p>
+                    <button class="btn btn-primary" onclick="userApp.retryLoadProduct()">Try Again</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Add Item Section -->
+        <section id="add" class="form-section">
+            <div class="container">
+                <h3>Add New Item</h3>
+                <form id="addItemForm" class="item-form">
+                    <div class="form-group">
+                        <label for="itemTitle">Title:</label>
+                        <input type="text" id="itemTitle" name="title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="itemDescription">Description:</label>
+                        <textarea id="itemDescription" name="description" rows="4" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="itemCategory">Category:</label>
+                        <select id="itemCategory" name="category_id">
+                            <option value="">Select Category</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success">Add Item</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 My Web App. Frontend-Backend Separated Architecture.</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/dashboard-check.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Dashboard - My Web App</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/manager.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar manager-navbar">
+            <div class="nav-container">
+                <div class="nav-left">
+                    <h1 class="nav-logo">My Web App - Manager</h1>
+                </div>
+                <ul class="nav-menu">
+                    <li class="nav-item"><a href="#dashboard" class="nav-link">Dashboard</a></li>
+                    <li class="nav-item"><a href="#products" class="nav-link">Products</a></li>
+                    <li class="nav-item"><a href="#add-product" class="nav-link">Add Product</a></li>
+                    <li class="nav-item"><a href="#reports" class="nav-link">Reports</a></li>
+                </ul>
+                <div class="nav-right">
+                    <span class="user-info">
+                        <span id="currentUser">Manager</span>
+                        <button class="btn btn-sm btn-outline" onclick="changeUser()">Change User</button>
+                    </span>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="hero manager-hero">
+            <div class="container">
+                <h2>Manager Dashboard</h2>
+                <p>Product management and business analytics</p>
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <h3 id="totalProducts">0</h3>
+                        <p>Total Products</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="fixedWeightProducts">0</h3>
+                        <p>Fixed Weight</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="weightedProducts">0</h3>
+                        <p>Weighted</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="recentProducts">0</h3>
+                        <p>Added This Week</p>
+                    </div>
+                </div>
+                <button id="refreshStatsBtn" class="btn btn-primary">Refresh Statistics</button>
+            </div>
+        </section>
+
+        <!-- Products Table Section -->
+        <section id="products" class="products-section">
+            <div class="container">
+                <div class="section-header">
+                    <h3>Products Management</h3>
+                    <div class="section-controls">
+                        <input type="text" id="searchProducts" placeholder="Search products..." class="search-input">
+                        <select id="productTypeFilter" class="filter-select">
+                            <option value="">All Types</option>
+                            <option value="fixed_weight">Fixed Weight</option>
+                            <option value="weighted">Weighted</option>
+                        </select>
+                        <select id="sortBy" class="filter-select">
+                            <option value="id">Sort by ID</option>
+                            <option value="name">Sort by Name</option>
+                            <option value="product_type">Sort by Type</option>
+                            <option value="created_at">Sort by Date</option>
+                        </select>
+                        <select id="sortOrder" class="filter-select">
+                            <option value="asc">Ascending</option>
+                            <option value="desc">Descending</option>
+                        </select>
+                        <button id="exportProductsBtn" class="btn btn-secondary">Export CSV</button>
+                        <button id="loadProductsBtn" class="btn btn-primary">Refresh Products</button>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <table id="productsTable" class="products-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-column="id">
+                                    Product ID <span class="sort-indicator"></span>
+                                </th>
+                                <th class="sortable" data-column="name">
+                                    Name <span class="sort-indicator"></span>
+                                </th>
+                                <th class="sortable" data-column="description">
+                                    Description <span class="sort-indicator"></span>
+                                </th>
+                                <th class="sortable" data-column="product_type">
+                                    Product Type <span class="sort-indicator"></span>
+                                </th>
+                                <th class="sortable" data-column="created_at">
+                                    Created <span class="sort-indicator"></span>
+                                </th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            <tr>
+                                <td colspan="6" class="loading-row">
+                                    <div class="loading">Products will load automatically when you visit this page</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination-container">
+                    <div class="pagination-info">
+                        <span id="paginationInfo">Showing 0 of 0 products</span>
+                    </div>
+                    <div class="pagination-controls">
+                        <button id="prevPage" class="btn btn-sm btn-secondary" disabled>Previous</button>
+                        <span id="pageNumbers" class="page-numbers"></span>
+                        <button id="nextPage" class="btn btn-sm btn-secondary" disabled>Next</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Add Product Section -->
+        <section id="add-product" class="form-section">
+            <div class="container">
+                <h3>Add New Product</h3>
+                <form id="addProductForm" class="product-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productName">Product Name:</label>
+                            <input type="text" id="productName" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productType">Product Type:</label>
+                            <select id="productType" name="product_type" required>
+                                <option value="">Select Type</option>
+                                <option value="fixed_weight">Fixed Weight</option>
+                                <option value="weighted">Weighted</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="productDescription">Description:</label>
+                        <textarea id="productDescription" name="description" rows="4" required></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-success">Add Product</button>
+                        <button type="reset" class="btn btn-secondary">Clear Form</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="reports-section">
+            <div class="container">
+                <h3>Product Reports</h3>
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <h4>Product Type Distribution</h4>
+                        <div id="typeDistributionChart" class="chart-container">
+                            <div class="chart-placeholder">Chart will be displayed here</div>
+                        </div>
+                    </div>
+                    <div class="report-card">
+                        <h4>Recent Activity</h4>
+                        <div id="recentActivityList" class="activity-list">
+                            <div class="loading">Loading recent activity...</div>
+                        </div>
+                    </div>
+                    <div class="report-card">
+                        <h4>Product Summary</h4>
+                        <div id="productSummary" class="summary-stats">
+                            <div class="summary-item">
+                                <span class="label">Total Products:</span>
+                                <span class="value" id="summaryTotal">0</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">Fixed Weight:</span>
+                                <span class="value" id="summaryFixed">0</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="label">Weighted:</span>
+                                <span class="value" id="summaryWeighted">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 My Web App. Manager Dashboard - Product Management System.</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/dashboard-check.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/manager-app.js"></script>
+</body>
+</html>
